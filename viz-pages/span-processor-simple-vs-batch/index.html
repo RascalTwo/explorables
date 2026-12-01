@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="viz:listed" content="listed" />
+    <meta name="viz:uid" content="v-643124a035c6" />
+    <meta name="viz:posture" content="public" />
+    <meta charset="utf-8" />
+    <title>SimpleSpanProcessor vs BatchSpanProcessor</title>
+    <!-- viz:posture=local -->
+    <!-- viz:listed=unlisted -->
+    <!-- viz:card=self -->
+    <meta name="viz:title" content="SimpleSpanProcessor vs BatchSpanProcessor" />
+    <meta
+      name="viz:description"
+      content="Why a Phoenix outage blocks the app it traces with a SimpleSpanProcessor and not with a BatchSpanProcessor — an educational poster."
+    />
+    <meta name="viz:page-kind" content="poster" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/poster.css" />
+    <style>
+      :root {
+        --bg: #0a0f1c;
+        --panel: #111a2e;
+        --panel2: #0d1526;
+        --text: #e8eefc;
+        --muted: #93a1c0;
+        --accent: #5b8cff;
+        --good: #31c48d;
+        --warn: #f5b942;
+        --danger: #f0596b;
+        --line: #22304d;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #05080f;
+      }
+      #fit {
+      }
+      .og-card {
+        background: radial-gradient(120% 140% at 50% -20%, #12203c 0%, #0a0f1c 55%, #070b15 100%);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      }
+      svg {
+        display: block;
+      }
+      .t-title {
+        font-weight: 800;
+        font-size: 31px;
+        fill: var(--text);
+      }
+      .t-title .simple {
+        fill: var(--danger);
+      }
+      .t-title .batch {
+        fill: var(--good);
+      }
+      .t-sub {
+        font-size: 15px;
+        fill: var(--muted);
+      }
+      .col-h {
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .col-tag {
+        font-size: 12.5px;
+        fill: var(--muted);
+      }
+      .lbl {
+        font-size: 11px;
+        fill: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .seg-txt {
+        font-size: 11px;
+        font-weight: 700;
+        fill: #0a0f1c;
+      }
+      .seg-txt-l {
+        font-size: 11px;
+        font-weight: 700;
+        fill: var(--text);
+      }
+      .cap {
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--muted);
+      }
+      .cap b {
+        color: var(--text);
+        font-weight: 700;
+      }
+      .band-h {
+        font-weight: 700;
+        font-size: 15px;
+        fill: var(--text);
+      }
+      .barlab {
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+      .big {
+        font-weight: 800;
+      }
+      .foot {
+        font-size: 11px;
+        fill: #6c7ba0;
+      }
+      .code {
+        font-family: "SF Mono", ui-monospace, Menlo, monospace;
+        font-size: 12.5px;
+      }
+      .divider {
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .phx {
+        fill: var(--panel);
+        stroke: var(--line);
+      }
+    </style>
+  </head>
+  <body class="og-poster">
+    <div id="fit">
+      <div class="og-card">
+        <svg width="1200" height="630" viewBox="0 0 1200 630" id="poster"></svg>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+
+    <script type="module" src="/_kit/poster.js"></script>
+  </body>
+</html>

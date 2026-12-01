@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+      <meta name="viz:tag" content="Microsoft 365">
+  <meta name="viz:tag" content="Copilot">
+  <meta name="viz:tag" content="SharePoint">
+<meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SharePoint Brand Center vs Copilot Brand Kit</title>
+    <!-- Publish posture — the SOLE source of truth for viz publish. Default "local" = stays
+     on this machine, never published. Change to "public" (open web) or "private"
+     (magic-link sealed) ONLY when you intend to share this viz. -->
+    <meta name="viz:uid" content="v-9f882d45cfaa" />
+    <meta name="viz:posture" content="public" />
+    <meta name="viz:listed" content="listed" />
+    <meta name="viz:title" content="SharePoint Brand Center vs Copilot Brand Kit" />
+    <meta
+      name="viz:description"
+      content="Two Microsoft 365 brand features that sound alike: one styles the intranet, the other steers what Copilot makes. Where each wins, where they overlap, and how the assets flow."
+    />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <style>
+      :root {
+        --z-bc: var(--c5);
+        --z-both: var(--c7);
+        --z-bk: var(--c8);
+      }
+      body {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 20px 24px 48px;
+      }
+      .lede {
+        color: var(--muted);
+        max-width: 900px;
+        margin: 4px 0 14px;
+        line-height: 1.5;
+      }
+      .lede b.bc {
+        color: var(--z-bc);
+      }
+      .lede b.bk {
+        color: var(--z-bk);
+      }
+      .lede b.both {
+        color: var(--z-both);
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin: 10px 0 14px;
+        flex-wrap: wrap;
+      }
+      .tabs button,
+      .chips button {
+        background: var(--panel);
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .tabs button[aria-selected="true"],
+      .chips button[aria-pressed="true"] {
+        color: var(--text);
+        border-color: var(--accent);
+        background: var(--panel-2);
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .chips .k {
+        color: var(--faint);
+        font-size: 12px;
+        margin-right: 4px;
+      }
+      section[hidden] {
+        display: none;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 16px;
+        align-items: start;
+      }
+      @media (max-width: 1000px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+      }
+      svg.fig {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .pillmark {
+        cursor: pointer;
+      }
+      .pillmark rect.bg {
+        fill: var(--panel);
+        stroke-width: 1.5;
+      }
+      .pillmark:hover rect.bg,
+      .pillmark.sel rect.bg {
+        fill: var(--panel-2);
+        stroke-width: 2.5;
+      }
+      .pillmark.dim {
+        opacity: 0.16;
+      }
+      .pillmark .vsvg-label {
+        font-size: 12.5px;
+        color: var(--text);
+        justify-content: flex-start;
+        text-align: left;
+        padding: 0 4px;
+      }
+      .rowlab .vsvg-label {
+        color: var(--muted);
+        font-size: 13px;
+        justify-content: flex-end;
+        text-align: right;
+      }
+      .zonehead .vsvg-label {
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      .zonehead .vsvg-label small {
+        display: block;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .detail h3 {
+        margin: 6px 0 6px;
+        font-size: 16px;
+      }
+      .detail p {
+        margin: 6px 0;
+        line-height: 1.5;
+        font-size: 14px;
+      }
+      .detail .gotcha {
+        border-left: 3px solid var(--warn);
+        padding: 4px 10px;
+        color: var(--text);
+        background: var(--panel-2);
+        border-radius: 0 6px 6px 0;
+      }
+      .detail .meta {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 4px 0;
+      }
+      .detail ul.src {
+        padding-left: 0;
+        list-style: none;
+        margin: 8px 0 0;
+        font-size: 12.5px;
+      }
+      .detail ul.src li {
+        margin: 4px 0;
+      }
+      .zone-tag {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .flownode {
+        cursor: pointer;
+      }
+      .flownode rect {
+        fill: var(--panel);
+        stroke-width: 1.5;
+      }
+      .flownode.sel rect {
+        fill: var(--panel-2);
+        stroke-width: 3;
+      }
+      .flownode.dim,
+      .edge.dim {
+        opacity: 0.12;
+      }
+      .vsvg-label.stack {
+        flex-direction: column;
+        gap: 2px;
+      }
+      .flownode .vsvg-label {
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      .flownode .vsvg-label small {
+        display: block;
+        color: var(--muted);
+        font-size: 11.5px;
+        font-weight: 400;
+      }
+      .edge {
+        fill: none;
+        stroke-width: 2;
+      }
+      .edge.soft {
+        stroke-dasharray: 6 5;
+      }
+      .edgelab {
+        font-size: 11px;
+        fill: var(--muted);
+        paint-order: stroke;
+        stroke: var(--bg);
+        stroke-width: 4px;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .edgelab.on {
+        opacity: 1;
+        fill: var(--text);
+      }
+      table.cmp {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      table.cmp th,
+      table.cmp td {
+        text-align: left;
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      table.cmp th.bc {
+        color: var(--z-bc);
+      }
+      table.cmp th.bk {
+        color: var(--z-bk);
+      }
+      table.cmp td:first-child {
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      table.cmp tr:hover td {
+        background: var(--panel-2);
+      }
+      .tier {
+        font-size: 10.5px;
+      }
+      footer.sources {
+        margin-top: 28px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      footer.sources ol {
+        padding-left: 18px;
+      }
+      footer.sources li {
+        margin: 3px 0;
+      }
+      .legend {
+        margin-top: 10px;
+      }
+      .hint {
+        color: var(--faint);
+        font-size: 12px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 22px 0 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="viz-header">
+      <h1>SharePoint Brand Center vs Copilot Brand Kit</h1>
+      <div class="sub">
+        Two Microsoft 365 features with “brand” in the name. They don't sync, and they don't do the
+        same job.
+      </div>
+    </div>
+    <p class="lede">
+      <b class="bc">Brand Center</b> controls how SharePoint, Viva Connections and Teams
+      <i>look</i>. A <b class="bk">Copilot Brand Kit</b> steers what Copilot <i>generates</i>. They
+      <b class="both">overlap</b> only through the SharePoint Organization Asset Library and one
+      Excel skill. Facts as of October 2026; every claim links to a source with a confidence tier.
+    </p>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="map" data-viz-id="tab-map" data-label="Use-case map tab">
+        Use-case map
+      </button>
+      <button role="tab" data-tab="flow" data-viz-id="tab-flow" data-label="Asset flow tab">
+        How the assets flow
+      </button>
+      <button role="tab" data-tab="cmp" data-viz-id="tab-cmp" data-label="Side-by-side tab">
+        Side by side &amp; recent changes
+      </button>
+    </div>
+
+    <section id="tab-map" role="tabpanel">
+      <div class="chips" id="personas"><span class="k">Show what matters to:</span></div>
+      <div class="split">
+        <div class="panel">
+          <svg
+            class="fig"
+            id="map"
+            role="img"
+            aria-label="Use cases placed by which product serves them (column) and where they show up (row)"
+          ></svg>
+          <div class="legend" id="map-legend"></div>
+        </div>
+        <aside class="panel detail" id="map-detail"></aside>
+      </div>
+    </section>
+
+    <section id="tab-flow" role="tabpanel" hidden>
+      <div class="split">
+        <div class="panel">
+          <svg
+            class="fig"
+            id="flow"
+            role="img"
+            aria-label="Where brand assets are stored and which apps consume them"
+          ></svg>
+          <div class="legend" id="flow-legend"></div>
+        </div>
+        <aside class="panel detail" id="flow-detail"></aside>
+      </div>
+    </section>
+
+    <section id="tab-cmp" role="tabpanel" hidden>
+      <div class="panel"><table class="cmp" id="cmp"></table></div>
+      <h2>
+        Recent changes <span class="hint">· position = date; colour = source confidence</span>
+      </h2>
+      <div class="panel">
+        <svg class="fig" id="timeline" role="img" aria-label="Timeline of recent changes"></svg>
+      </div>
+    </section>
+
+    <footer class="sources">
+      <b>Sources</b>
+      <span class="hint"
+        >· <span class="pill good tier">primary</span> Microsoft docs ·
+        <span class="pill warn tier">secondary</span> Message Center mirror, practitioner blog,
+        hands-on testing · <span class="pill danger tier">single report</span> one third-party
+        claim, treat as unconfirmed</span
+      >
+      <ol id="sources"></ol>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

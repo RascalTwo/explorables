@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Best of the explorables</title>
+    <meta name="viz:uid" content="v-f678671cf087" />
+    <meta name="viz:posture" content="public" />
+    <meta name="viz:listed" content="listed" />
+    <meta name="viz:title" content="Best of the explorables" />
+    <meta
+      name="viz:description"
+      content="Twelve interactive explainers, strongest first: TV plots drawn as maps, basketball moves in 3D, AI risk wired to its controls, and an app climbed from Compose to Kubernetes."
+    />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <style>
+      :root {
+        --tv: var(--c5);
+        --hoops: var(--warn);
+        --tech: var(--accent);
+        --tools: var(--good);
+      }
+      body {
+        background: var(--bg);
+        margin: 0;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 40px 16px 64px;
+      }
+      .intro h1 {
+        font-size: clamp(30px, 5vw, 48px);
+        line-height: 1.05;
+        margin: 0 0 10px;
+        letter-spacing: -0.02em;
+      }
+      .intro p {
+        color: var(--muted);
+        font-size: 17px;
+        max-width: 62ch;
+        margin: 0 0 8px;
+        line-height: 1.5;
+      }
+      .key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin: 18px 0 28px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .key span::before {
+        content: "";
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-right: 6px;
+        background: var(--k);
+      }
+      .grid {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+        gap: 18px;
+      }
+      .card {
+        --k: var(--tech);
+        position: relative;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--k);
+        border-radius: var(--r, 10px);
+        overflow: hidden;
+        transition:
+          transform 0.15s ease,
+          border-color 0.15s ease;
+      }
+      .card:hover,
+      .card:focus-within {
+        transform: translateY(-3px);
+        border-color: var(--k);
+      }
+      .card a {
+        color: inherit;
+        text-decoration: none;
+        display: block;
+        height: 100%;
+      }
+      .card a:focus-visible {
+        outline: 2px solid var(--k);
+        outline-offset: -2px;
+      }
+      .card.tv {
+        --k: var(--tv);
+      }
+      .card.hoops {
+        --k: var(--hoops);
+      }
+      .card.tools {
+        --k: var(--tools);
+      }
+      .pic {
+        position: relative;
+        aspect-ratio: 1200 / 630;
+        background: var(--panel-2);
+        overflow: hidden;
+      }
+      .pic img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .spoiler .pic img {
+        filter: blur(14px) saturate(0.6);
+        transition: filter 0.2s ease;
+      }
+      .spoiler:hover .pic img,
+      .spoiler:focus-within .pic img {
+        filter: none;
+      }
+      .rank {
+        display: inline-grid;
+        place-items: center;
+        min-width: 28px;
+        height: 28px;
+        padding: 0 7px;
+        margin-right: 8px;
+        border-radius: 14px;
+        vertical-align: 2px;
+        font: 700 14px/1 var(--mono);
+        color: var(--k);
+        border: 1px solid var(--k);
+      }
+      .warn-tag {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 6px;
+        background: color-mix(in srgb, var(--danger) 85%, black);
+        color: #fff;
+      }
+      .warn-tag.safe {
+        background: color-mix(in srgb, var(--good) 70%, black);
+      }
+      .body {
+        padding: 14px 16px 16px;
+      }
+      .body h2 {
+        font-size: 18px;
+        line-height: 1.25;
+        margin: 0 0 6px;
+      }
+      .body p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .meta {
+        margin-top: 10px;
+        font: 12px var(--mono);
+        color: var(--faint);
+      }
+      @media (min-width: 760px) {
+        .grid > .card:first-child {
+          grid-column: span 2;
+        }
+        .grid > .card:first-child .body h2 {
+          font-size: 24px;
+        }
+        .grid > .card:first-child .body p {
+          font-size: 16px;
+        }
+      }
+      footer {
+        margin-top: 36px;
+        color: var(--faint);
+        font-size: 14px;
+      }
+      footer a {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="intro">
+        <h1>Best of the explorables</h1>
+        <p>
+          Twelve interactive explainers I built to understand things by taking them apart, strongest
+          first. Each opens in your browser; nothing to install.
+        </p>
+        <p>Number = rank. The colour of each card's top edge is its subject.</p>
+        <div class="key" aria-label="Colour key">
+          <span style="--k: var(--tv)">TV</span>
+          <span style="--k: var(--hoops)">Basketball</span>
+          <span style="--k: var(--tech)">Tech explainers</span>
+          <span style="--k: var(--tools)">Tools</span>
+        </div>
+      </header>
+
+      <ol class="grid">
+        <li
+          class="card tv"
+          data-viz-id="card-from-s1e1-long-days-journey"
+          data-label="1. FROM S1E1"
+        >
+          <a href="https://rascaltwo.github.io/explorables/from-s1e1-long-days-journey/">
+            <div class="pic">
+              <img
+                src="assets/from-s1e1-long-days-journey.jpg"
+                alt="Preview card for FROM S1E1"
+                width="1200"
+                height="630"
+              /><span class="warn-tag">Spoilers: S1E1</span>
+            </div>
+            <div class="body">
+              <h2><span class="rank">1</span>FROM S1E1: Long Day's Journey Into Night</h2>
+              <p>
+                Scrub through the pilot from dusk to dark: each storyline on a shifting sky, and a
+                town map where the creatures come out as night falls.
+              </p>
+              <div class="meta">TV · explorables</div>
+            </div>
+          </a>
+        </li>
+        <li
+          class="card tools"
+          data-viz-id="card-roughjs-playground"
+          data-label="2. Rough.js playground"
+        >
+          <a href="https://rascaltwo.github.io/explorables/roughjs-playground/">
+            <div class="pic">
+              <img
+                src="assets/roughjs-playground.jpg"
+                alt="Preview card for the Rough.js playground"
+                width="1200"
+                height="630"
+              />
+            </div>
+            <div class="body">
+              <h2><span class="rank">2</span>Rough.js playground</h2>
+              <p>
+                Turn every knob of a hand-drawn graphics library and watch it redraw live, then play
+                with twelve sketchy scenes.
+              </p>
+              <div class="meta">Tools · explorables</div>
+            </div>
+          </a>
+        </li>
+        <li class="card tv" data-viz-id="card-from-s2e1-strangers" data-label="3. FROM S2E1">
+          <a href="https://rascaltwo.github.io/explorables/from-s2e1-strangers/">
+            <div class="pic">
+              <img
+                src="assets/from-s2e1-strangers.jpg"
+                alt="Preview card for FROM S2E1"
+                width="1200"
+                height="630"
+              /><span class="warn-tag">Spoilers: S2E1</span>
+            </div>
+            <div class="body">
+              <h2><span class="rank">3</span>FROM S2E1: Strangers in a Strange Land</h2>
+              <p>
+                Follow five storylines stacked by how far underground they happen, down into a
+                cutaway of the tunnels beneath the town.
+              </p>
+              <div class="meta">TV · explorables</div>
+            </div>
+          </a>
+        </li>
+        <li class="card hoops" data-viz-id="card-closeout-technique" data-label="4. The Closeout">
+          <a href="https://rascaltwo.github.io/explorables/closeout-technique/">
+            <div class="pic">
+              <img
+                src="assets/closeout-technique.jpg"
+                alt="Preview card for The Closeout"
+                width="1200"
+                height="630"
+              />
+            </div>
+            <div class="body">
+              <h2><span class="rank">4</span>The Closeout</h2>
+              <p>
+                Learn to guard a shooter: orbit a 3D body through the move, then take a spot in the
+                sandbox and get graded on it.
+              </p>
+              <div class="meta">Basketball · explorables</div>
+            </div>
+          </a>
+        </li>
+        <li class="card hoops" data-viz-id="card-euro-step-breakdown" data-label="5. The Euro Step">
+          <a href="https://rascaltwo.github.io/explorables/euro-step-breakdown/">
+            <div class="pic">
+              <img
+                src="assets/euro-step-breakdown.jpg"
+                alt="Preview card for The Euro Step"
+                width="1200"
+                height="630"
+              />
+            </div>
+            <div class="body">
+              <h2><span class="rank">5</span>The Euro Step</h2>
+              <p>
+                Step through basketball’s slickest finish five ways: the path, the physics, rookie
+                vs pro, a 3D view and the footwork.
+              </p>
+              <div class="meta">Basketball · explorables</div>
+            </div>
+          </a>
+        </li>
+        <li
+          class="card"
+          data-viz-id="card-ai-risk-coverage-map"
+          data-label="6. AI Risk Coverage Map"
+        >
+          <a href="https://rascaltwo.github.io/explorables/ai-risk-coverage-map/">
+            <div class="pic">
+              <img
+                src="assets/ai-risk-coverage-map.jpg"
+                alt="Preview card for the AI Risk Coverage Map"
+                width="1200"
+                height="630"
+              />
+            </div>
+            <div class="body">
+              <h2><span class="rank">6</span>AI Risk Coverage Map</h2>
+              <p>
+                Trace every risk from three industry AI-risk frameworks to the control that covers
+                it, and see where the gaps are.
+              </p>
+              <div class="meta">Tech · explorables</div>
+            </div>
+          </a>
+        </li>
+        <li
+          class="card tv spoiler"
+          data-viz-id="card-paradise-s2"
+          data-label="7. Paradise Season 2"
+        >
+          <a href="https://rascaltwo.github.io/explorables/paradise-s2/">
+            <div class="pic">
+              <img
+                src="assets/paradise-s2.jpg"
+                alt="Preview card for Paradise Season 2 (spoilers)"
+                width="1200"
+                height="630"
+              /><span class="warn-tag">⚠️ Heavy spoilers</span>
+            </div>
+            <div class="body">
+              <h2><span class="rank">7</span>⚠️ Paradise, Season 2: spoilers inside</h2>
+              <p>
+                Explore the whole season’s plot as one system diagram. Heavy spoilers: finish the
+                season before you open it.
+              </p>
+              <div class="meta">TV · explorables</div>
+            </div>
+          </a>
+        </li>
+        <li class="card tv" data-viz-id="card-from-tv-explainer" data-label="8. FROM field guide">
+          <a href="https://rascaltwo.github.io/explorables/from-tv-explainer/">
+            <div class="pic">
+              <img
+                src="assets/from-tv-explainer.jpg"
+                alt="Preview card for the FROM field guide"
+                width="1200"
+                height="630"
+              /><span class="warn-tag safe">Spoiler-safe</span>
+            </div>
+            <div class="body">
+              <h2><span class="rank">8</span>FROM: a field guide to Season 1</h2>
+              <p>
+                New to FROM? Meet who’s trapped in the town, learn the rules that keep them alive,
+                and see what comes out of the woods at night.
+              </p>
+              <div class="meta">TV · explorables</div>
+            </div>
+          </a>
+        </li>
+        <li
+          class="card"
+          data-viz-id="card-rfps-to-structured-data-with-citations"
+          data-label="9. RFPs in, cited records out"
+        >
+          <a href="https://rascaltwo.github.io/explorables/rfps-to-structured-data-with-citations/">
+            <div class="pic">
+              <img
+                src="assets/rfps-to-structured-data-with-citations.jpg"
+                alt="Preview card for RFPs in, cited records out"
+                width="1200"
+                height="630"
+              />
+            </div>
+            <div class="body">
+              <h2><span class="rank">9</span>RFPs in. Cited records out.</h2>
+              <p>
+                Zoom through 764 pages of public RFPs as they become ten tidy records, every value
+                traced back to the spot on the page it came from.
+              </p>
+              <div class="meta">Tech · explorables</div>
+            </div>
+          </a>
+        </li>
+        <li class="card tools" data-viz-id="card-ai-tidemark" data-label="10. AI tidemark">
+          <a href="https://rascaltwo.github.io/ai-setup/ai-tidemark/">
+            <div class="pic">
+              <img
+                src="assets/ai-tidemark.jpg"
+                alt="Preview card for AI tidemark"
+                width="1200"
+                height="630"
+              />
+            </div>
+            <div class="body">
+              <h2><span class="rank">10</span>AI tidemark</h2>
+              <p>
+                Zoom across all my Claude Code and Codex usage history and see how much of each
+                usage limit I actually burn.
+              </p>
+              <div class="meta">Tools · ai-setup</div>
+            </div>
+          </a>
+        </li>
+        <li
+          class="card"
+          data-viz-id="card-k8s-helm-from-compose"
+          data-label="11. Compose to Kubernetes to Helm"
+        >
+          <a href="https://rascaltwo.github.io/explorables/k8s-helm-from-compose/">
+            <div class="pic">
+              <img
+                src="assets/k8s-helm-from-compose.jpg"
+                alt="Preview card for Compose to Kubernetes to Helm"
+                width="1200"
+                height="630"
+              />
+            </div>
+            <div class="body">
+              <h2><span class="rank">11</span>Compose → Kubernetes → Helm</h2>
+              <p>
+                Climb one app rung by rung from Docker Compose to Kubernetes to Helm, and see what
+                each step adds and what it costs.
+              </p>
+              <div class="meta">Tech · explorables</div>
+            </div>
+          </a>
+        </li>
+        <li
+          class="card"
+          data-viz-id="card-podman-compose-to-pods"
+          data-label="12. Docker Compose to Podman"
+        >
+          <a href="https://rascaltwo.github.io/explorables/podman-compose-to-pods/">
+            <div class="pic">
+              <img
+                src="assets/podman-compose-to-pods.jpg"
+                alt="Preview card for Docker Compose to Podman"
+                width="1200"
+                height="630"
+              />
+            </div>
+            <div class="body">
+              <h2><span class="rank">12</span>Docker Compose → Podman pods</h2>
+              <p>
+                Feel the pain of running eight services in eight terminals, then let Compose, and
+                finally Podman pods and Quadlet, fix it. Config files included.
+              </p>
+              <div class="meta">Tech · explorables</div>
+            </div>
+          </a>
+        </li>
+      </ol>
+
+      <footer>
+        More, in no particular order, on the
+        <a href="https://rascaltwo.github.io/explorables/">explorables home</a>.
+      </footer>
+    </main>
+  </body>
+</html>

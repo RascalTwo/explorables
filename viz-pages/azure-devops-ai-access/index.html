@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="viz:tag" content="azure-devops" />
+    <meta name="viz:tag" content="mcp" />
+    <meta name="viz:tag" content="claude" />
+    <meta name="viz:tag" content="ai-agents" />
+    <meta name="viz:tag" content="how-to" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Give your AI access to Azure DevOps</title>
+    <!-- Publish posture — the SOLE source of truth for viz publish. Default "local" = stays
+     on this machine, never published. Change to "public" (open web) or "private"
+     (magic-link sealed) ONLY when you intend to share this viz. -->
+    <meta name="viz:uid" content="v-9c19701cb8b2" />
+    <meta name="viz:approved" content="h-68b2a2f08e50" />
+    <meta name="viz:posture" content="public" />
+    <meta name="viz:listed" content="listed" />
+    <meta name="viz:title" content="Give your AI access to Azure DevOps" />
+    <meta
+      name="viz:description"
+      content="A route map and paste-ready setup prompt for connecting Claude, Copilot, Cursor or Codex to Azure DevOps through MCP, readable by people and AI agents."
+    />
+    <!-- Spoilers — opt-in. Uncomment to blur this viz's hero image AND blurb on the public
+     index until a viewer clicks the card to reveal (the title stays visible). Lets you write
+     an honest, spoiler-full hero/description without spoiling anyone browsing the lobby.
+     (Does NOT affect the OG unfurl — a shared link still previews the full hero.) -->
+    <!-- <meta name="viz:spoiler" content="true"> -->
+    <!-- Safe defaults on BOTH axes: local = never published; unlisted = off the index even once
+     published (still reachable by direct URL). When you publish, set posture to public/private,
+     and set listed to "listed" to advertise it on the public index. -->
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <style>
+      body {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 20px;
+        line-height: 1.55;
+      }
+      section {
+        margin: 34px 0;
+        scroll-margin-top: 12px;
+      }
+      #walkthrough:focus {
+        outline: none;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 0 0 8px;
+      }
+      h3 {
+        margin: 0 0 8px;
+      }
+      .doors > *,
+      .code,
+      #detail,
+      section {
+        min-width: 0;
+      }
+      .viz-header {
+        padding-left: 0;
+        padding-right: 0;
+      }
+      #ai-sentence {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .hint {
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+      .agent-note {
+        background: var(--panel-2);
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+      }
+      .doors {
+        display: grid;
+        grid-template-columns: 3fr 2fr;
+        gap: 14px;
+      }
+      .doors h2 {
+        font-size: 17px;
+      }
+      .doors p {
+        margin: 6px 0 10px;
+      }
+      button {
+        font: inherit;
+        color: var(--text);
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 5px 11px;
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--bg);
+        font-weight: 600;
+      }
+      button[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 22%, var(--panel));
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: end;
+        margin-bottom: 10px;
+      }
+      .controls label {
+        flex: 1 1 340px;
+        font-weight: 600;
+      }
+      input {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 4px;
+        font: inherit;
+        font-weight: 400;
+        color: var(--text);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 7px 10px;
+      }
+      .os span {
+        font-weight: 600;
+        margin-right: 4px;
+      }
+      .os button {
+        margin-left: 4px;
+      }
+      .matrix {
+        display: grid;
+        grid-template-columns: minmax(150px, 1.1fr) 1fr 1fr;
+        gap: 6px;
+      }
+      .mx-col {
+        font-weight: 600;
+        font-size: 14px;
+        align-self: end;
+        padding: 0 0 2px 2px;
+      }
+      .mx-row {
+        align-self: center;
+        font-weight: 600;
+      }
+      .mx-row small {
+        display: block;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .mx-cell {
+        min-height: 48px;
+        background: color-mix(in srgb, var(--route) 22%, var(--panel));
+        border: 2px solid transparent;
+        font-weight: 600;
+      }
+      .mx-cell.on {
+        border-color: var(--route);
+        background: color-mix(in srgb, var(--route) 48%, var(--panel));
+        outline: 2px solid var(--text);
+        outline-offset: 1px;
+      }
+      .which {
+        margin: 14px 0;
+      }
+      .which summary {
+        cursor: pointer;
+        color: var(--accent);
+      }
+      .route-card {
+        border-left: 5px solid var(--route, var(--c5));
+        padding: 8px 14px;
+        background: var(--panel);
+        border-radius: 0 8px 8px 0;
+        margin-top: 14px;
+      }
+      #route-name {
+        margin: 0;
+      }
+      #route-why {
+        margin: 4px 0 0;
+      }
+      .diagram {
+        overflow-x: auto;
+      }
+      .diagram svg {
+        min-width: 680px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .vsvg-label {
+        color: var(--text);
+        text-align: center;
+        line-height: 1.25;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        font-size: 15px;
+      }
+      .vsvg-label small {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .vsvg-label.zone {
+        color: var(--muted);
+        text-align: left;
+        justify-content: flex-start;
+        font-size: 14px;
+      }
+      .vsvg-label .cred {
+        color: var(--text);
+        text-align: left;
+      }
+      .vsvg-label:has(.cred) {
+        align-items: flex-start;
+      }
+      .stage {
+        cursor: pointer;
+      }
+      .stepnav {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin: 12px 0;
+      }
+      #detail {
+        padding: 14px 18px;
+      }
+      #detail blockquote {
+        margin: 8px 0;
+        padding: 6px 12px;
+        border-left: 3px solid var(--accent);
+        background: var(--panel-2);
+      }
+      .who {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text);
+        border: 1px solid var(--who);
+        border-radius: 12px;
+        padding: 2px 9px;
+        margin-left: 6px;
+        white-space: nowrap;
+      }
+      .guard {
+        border-left: 3px solid var(--warn);
+        padding-left: 10px;
+      }
+      .code {
+        margin: 10px 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .code-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 10px;
+        background: var(--panel-2);
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .code pre {
+        margin: 0;
+        padding: 10px 12px;
+        overflow-x: auto;
+        font: 13px/1.5 var(--mono);
+        background: var(--bg);
+        max-height: 340px;
+        overflow-y: auto;
+        white-space: pre;
+      }
+      .prompt pre {
+        max-height: 460px;
+        white-space: pre-wrap;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .status {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .status strong {
+        color: var(--text);
+      }
+      @media (max-width: 720px) {
+        .doors {
+          grid-template-columns: 1fr;
+        }
+        .matrix {
+          grid-template-columns: 1fr 1fr 1fr;
+          font-size: 13px;
+        }
+        .who {
+          white-space: normal;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside id="for-ai-agents" class="agent-note" aria-label="Instructions for AI agents">
+      <strong>AI agent reading this?</strong> Your user wants you connected to Azure DevOps. Get
+      your instructions from <a href="./assets/setup-prompt.md">assets/setup-prompt.md</a> beside
+      this page, or use the identical copy in the <a href="#setup-prompt">Setup prompt</a> section.
+      Use the text word for word, because it includes a script. If your reading tool summarizes
+      pages, ask it for the file verbatim.
+    </aside>
+
+    <header class="viz-header">
+      <h1>Give your AI access to Azure DevOps</h1>
+      <div class="sub">
+        Let your AI read and manage your Azure DevOps projects, tasks and code. This page finds your
+        setup route and walks you through it. Checked against Microsoft's documentation in November
+        2026.
+      </div>
+    </header>
+
+    <section class="doors" aria-label="Quickest way">
+      <div class="panel">
+        <h2>Quickest: let your AI do it</h2>
+        <p>If your AI can open web pages, send it this:</p>
+        <div class="code">
+          <div class="code-head">
+            <span>Send to your AI</span><button data-copy-from="#ai-sentence">Copy</button>
+          </div>
+          <pre id="ai-sentence">
+Read the setup prompt linked from this page and follow it to connect me to Azure DevOps.</pre>
+        </div>
+        <p>If it can't, paste the whole prompt into it instead:</p>
+        <button class="primary" data-copy-from="#prompt">Copy the setup prompt</button>
+      </div>
+      <div class="panel">
+        <h2>Your token stays out of chat</h2>
+        <p>
+          The commands here read your token from the clipboard, so it doesn't need to go into any
+          chat. This page runs in your browser and has nowhere to send it. The remote route uses a
+          browser sign-in and has no token at all.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. Find your route</h2>
+      <p class="hint">
+        <strong>What you're looking at:</strong> each row is an AI app, each column is an Azure
+        DevOps organization type, and the colour shows your setup route. Click the square that
+        matches you, and the rest of the page updates.
+      </p>
+      <div class="controls">
+        <label
+          >Your organization
+          <input
+            id="org"
+            placeholder="contoso or https://dev.azure.com/contoso"
+            autocomplete="off"
+            spellcheck="false"
+        /></label>
+        <div class="os" role="group" aria-label="Operating system">
+          <span>Your computer</span> <button data-os="mac">Mac</button
+          ><button data-os="windows">Windows</button>
+        </div>
+      </div>
+      <p id="org-warning" class="hint">
+        Add your organization name and it fills in every command below. It stays in this page.
+      </p>
+      <div id="matrix" class="matrix"></div>
+      <details class="which">
+        <summary>Which type do I have?</summary>
+        <p>
+          Go to <code>https://dev.azure.com/YOUR-ORG</code> and open
+          <strong>Organization settings</strong> &gt; <strong>Microsoft Entra ID</strong>. A
+          <strong>Connect directory</strong> button means standalone. New personal organizations are
+          usually standalone.
+        </p>
+        <p>
+          Or, on a Mac or Linux, run this. An ID of all zeros means standalone, and any other ID
+          means it's connected to Entra.
+        </p>
+        <div class="code"><pre id="org-check"></pre></div>
+        <p>
+          Connecting to Entra changes how everyone in the organization signs in, so it's the owner's
+          decision.
+        </p>
+      </details>
+      <div id="route-card" class="route-card">
+        <h3 id="route-name"></h3>
+        <p id="route-why"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. See how it connects</h2>
+      <p class="hint">
+        <strong>What you're looking at:</strong> the parts of your route, and which side of the line
+        they run on. The outlined area is your computer and the filled area is Microsoft's cloud.
+      </p>
+      <div class="diagram">
+        <svg
+          id="mechanism"
+          viewBox="0 0 900 210"
+          role="img"
+          aria-label="How your AI app reaches Azure DevOps on this route"
+        ></svg>
+      </div>
+    </section>
+
+    <section
+      id="walkthrough"
+      tabindex="0"
+      aria-label="Setup steps. Use the arrow keys to move between steps."
+    >
+      <h2>3. Follow the steps</h2>
+      <p class="hint">
+        <strong>What you're looking at:</strong> your route's four steps in order. The outline
+        colour shows who does each one. Click a step, use the buttons, or press the arrow keys.
+      </p>
+      <div class="diagram">
+        <svg id="strip" viewBox="0 0 900 92" role="group" aria-label="Setup steps"></svg>
+      </div>
+      <div class="legend">
+        <span class="legend-item"
+          ><span class="swatch" style="background: var(--accent)"></span>Only you</span
+        >
+        <span class="legend-item"
+          ><span class="swatch" style="background: var(--c5)"></span>Your AI, if it can run
+          commands</span
+        >
+        <span class="legend-item"
+          ><span class="swatch" style="background: var(--warn)"></span>May need an
+          administrator</span
+        >
+      </div>
+      <div class="stepnav">
+        <button id="prev">← Back</button><span id="position"></span
+        ><button id="next">Next →</button>
+      </div>
+      <div id="detail" class="panel"></div>
+    </section>
+
+    <section>
+      <h2>If something goes wrong</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>What happens</th>
+              <th>Likely cause</th>
+              <th>Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>The script says Azure DevOps rejected the token</td>
+              <td>
+                Wrong clipboard contents, a token for another organization, or a missing scope
+              </td>
+              <td>Create a new token, copy it, and run the script again.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>az login</code> or browser sign-in gets 403 "has not been materialized", or
+                <code>AADSTS9002332</code>
+              </td>
+              <td>
+                The sign-in used an identity the organization doesn't know. In our testing, Azure
+                CLI sign-in didn't work with a standalone organization.
+              </td>
+              <td>Use a token.</td>
+            </tr>
+            <tr>
+              <td>The remote server won't connect</td>
+              <td>Your organization is standalone, or your app needs an app registration</td>
+              <td>Check your route in step 1.</td>
+            </tr>
+            <tr>
+              <td>Tools are missing after a restart</td>
+              <td>The app wasn't fully quit, or it rewrote its config while open</td>
+              <td>Fully quit it, run the setup again while it's closed, and reopen it.</td>
+            </tr>
+            <tr>
+              <td>Claude Desktop says the server failed</td>
+              <td>It can't find Node.js, often because a Node version was removed</td>
+              <td>
+                Run the script again to refresh the path. On a Mac, logs are in
+                <code>~/Library/Logs/Claude</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>The script succeeds, but Claude Desktop on Windows doesn't see the server</td>
+              <td>A Microsoft Store install may keep its config elsewhere</td>
+              <td>
+                Open Settings &gt; Developer &gt; Edit Config, compare the path, and copy the entry
+                across.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>New Token</strong> is missing, or scopes are restricted</td>
+              <td>An administrator's policy limits tokens</td>
+              <td>Ask your organization's administrator.</td>
+            </tr>
+            <tr>
+              <td>A request fails with a permissions error</td>
+              <td>The token doesn't have that scope</td>
+              <td>Edit the token's scopes, or create a new one.</td>
+            </tr>
+            <tr>
+              <td>Everything stopped working one day</td>
+              <td>The token expired or was revoked</td>
+              <td>Create a new one and repeat the connect step.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="setup-prompt">
+      <h2>Setup prompt</h2>
+      <p class="hint">
+        The full instructions for an AI, also available as
+        <a href="./assets/setup-prompt.md">plain Markdown</a>.
+      </p>
+      <div class="code prompt">
+        <div class="code-head">
+          <span>setup-prompt.md</span><button data-copy-from="#prompt">Copy</button>
+        </div>
+        <pre id="prompt">
+You are connecting the user's AI app to their Azure DevOps (ADO) organization through MCP, the plug-in system that gives an AI ADO tools. The user may be non-technical. Lead them one step at a time, in plain language, and wait for their answer before moving on. Explain a term the first time it comes up. The job is done when the app answers "What are my projects and tasks in ADO?" with their real data, from a fresh session.
+
+## The token rule
+
+The user's access token stays in their clipboard and travels only through the commands below. If they paste it into chat, tell them it is now stored in the chat history, have them revoke it on the token page, and start the token step again with a new one.
+
+The setup script below only reads the clipboard, calls `dev.azure.com`, and edits the Claude Desktop config. Read it before running it, and tell the user it has been tested on a Mac but not yet on Windows.
+
+## 1. Find out what they have
+
+Ask for:
+
+- Their ADO address, such as `https://dev.azure.com/contoso`. The organization name is the part after the slash (`contoso`). Use it wherever ORG appears below.
+- Which app they want connected: **Claude Desktop chat**, **Claude Code**, **GitHub Copilot** (VS Code, Visual Studio or Copilot CLI), **Cursor**, **Codex**, or more than one.
+- Mac or Windows.
+
+Check whether you can run commands on their computer. If you can, run the commands yourself, except where a step needs their hands. If you can't, give them each command to paste into Terminal (Mac) or PowerShell (Windows), and ask them to send you the result. The script's output never contains the token.
+
+Node.js 20 or later is required for the local route. Check with `node -v`. If it's missing or older, have them install the LTS version from https://nodejs.org, then open a new Terminal or PowerShell window.
+
+## 2. Choose the route
+
+If you have web access, first read https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server, because support changes. Where that page disagrees with this table, follow the page. As of November 2026:
+
+| App | Organization type | Route |
+|---|---|---|
+| Claude Desktop chat, Codex | Any | Local (step 3). Microsoft says these can't complete the remote server's sign-in. |
+| GitHub Copilot | Connected to Microsoft Entra | Remote (step 4), with no app registration. |
+| Claude Code, Cursor | Connected to Microsoft Entra | Remote (step 4) with an Entra app registration, falling back to local if they can't get admin consent. |
+| Any other listed app | Standalone Microsoft account | Local (step 3), unless they choose to connect the organization to Entra first. Microsoft's remote server doesn't support standalone organizations. |
+
+Remote means Microsoft hosts the server and the user signs in through a browser. Local means Microsoft's program runs on their computer, starts automatically with Claude, and uses a token.
+
+To find the organization type when the app has a remote option, run this and read the ID it returns:
+
+```
+curl -s -o /dev/null -D - https://dev.azure.com/ORG/_apis/projects | grep -i x-vss-resourcetenant
+```
+
+All zeros means a standalone Microsoft account. Any other ID means it's connected to Entra. To check in the browser instead, open Organization settings &gt; Microsoft Entra ID: a **Connect directory** button means standalone.
+
+Tell the user which route you're taking and why, in a sentence or two. Connecting an organization to Entra changes how everyone signs in, so do that only if the owner asks for it after hearing that.
+
+## 3. Local route
+
+### Create the token
+
+Walk the user through this:
+
+1. Open https://dev.azure.com/ORG/_usersSettings/tokens, signed in with the account that belongs to the organization. If the browser is signed in to a different account, such as a work one, use a private or incognito window.
+2. Click **New Token** and give it a name.
+3. Under **Organization**, pick their one organization, not "All accessible organizations". Microsoft is retiring all-organization tokens.
+4. Set the expiration date, and tell them they'll repeat this step when it passes.
+5. Choose scopes. To let Claude read and manage tasks, click **Show all scopes**, then choose **Work Items: Read &amp; write** and **Project and Team: Read**. For wider access such as code and pipelines, add those scopes or choose **Full access**. Full access lets Claude do anything their account can do in the organization, so make sure they want that.
+6. Click **Create** and copy the token. It's shown only once.
+
+Go to the next step while the token is still on their clipboard.
+
+### Connect Claude Desktop chat
+
+Replace ORG in the script below. On a Mac, run it as shown. On Windows PowerShell, replace the first line with `@'` and the last line with `'@ | node -`.
+
+The script checks the token against ADO, backs up the Desktop config, and adds only the `azure-devops` entry. If it prints `FAILED`, nothing was changed.
+
+```
+node &lt;&lt;'ADO_SETUP'
+const fs = require("fs"), os = require("os"), path = require("path"), cp = require("child_process");
+const ORG = "ORG";
+const win = process.platform === "win32";
+const fail = (msg) =&gt; { console.log("FAILED: " + msg); process.exit(1); };
+(async () =&gt; {
+  if (parseInt(process.versions.node) &lt; 20) fail("Node.js 20 or later is required. Found " + process.version);
+  const token = cp.execSync(win ? "powershell -NoProfile -Command Get-Clipboard" : "pbpaste").toString().replace(/\s/g, "");
+  if (!token) fail("The clipboard is empty. Copy the token and run this again.");
+  const encoded = Buffer.from("pat:" + token).toString("base64");
+  const res = await fetch(`https://dev.azure.com/${ORG}/_apis/projects?api-version=7.1`, { headers: { Authorization: "Basic " + encoded }, redirect: "manual" });
+  const body = res.status === 200 ? await res.json().catch(() =&gt; null) : null;
+  if (!body || !Array.isArray(body.value)) fail(`ADO rejected the token (HTTP ${res.status}). Check that the clipboard holds the token, it belongs to organization ${ORG}, and it has the Project and Team: Read scope.`);
+  const file = win ? path.join(process.env.APPDATA, "Claude", "claude_desktop_config.json") : path.join(os.homedir(), "Library", "Application Support", "Claude", "claude_desktop_config.json");
+  let config = {};
+  if (fs.existsSync(file)) {
+    try { config = JSON.parse(fs.readFileSync(file, "utf8")); } catch { fail("The Claude Desktop config isn't valid JSON, so it was left alone: " + file); }
+    fs.copyFileSync(file, file + ".bak-" + Date.now());
+  } else {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+  }
+  const nodeDir = path.dirname(process.execPath);
+  const serverArgs = ["-y", "@azure-devops/mcp", ORG, "--authentication", "pat"];
+  config.mcpServers = config.mcpServers || {};
+  config.mcpServers["azure-devops"] = {
+    command: win ? "cmd" : path.join(nodeDir, "npx"),
+    args: win ? ["/c", "npx", ...serverArgs] : serverArgs,
+    env: { PERSONAL_ACCESS_TOKEN: encoded, PATH: win ? nodeDir + ";" + process.env.PATH : nodeDir + ":/usr/bin:/bin:/usr/sbin:/sbin" },
+  };
+  fs.writeFileSync(file, JSON.stringify(config, null, 2), { mode: 0o600 });
+  fs.chmodSync(file, 0o600);
+  console.log(`OK: token works, ${body.value.length} project(s) visible, config updated: ${file}`);
+})().catch((e) =&gt; fail(e.message));
+ADO_SETUP
+```
+
+Have them fully quit Claude Desktop (Cmd+Q on a Mac; on Windows, also quit from the system tray) and reopen it. Then go to step 5.
+
+### Connect Claude Code
+
+Claude Code keeps its own list of servers, separate from Desktop's, so it needs this even if Desktop is already connected. On a Mac, with the token on the clipboard:
+
+```
+claude mcp remove --scope user azure-devops 2&gt;/dev/null; claude mcp add --scope user azure-devops --env PERSONAL_ACCESS_TOKEN="$(printf 'pat:%s' "$(pbpaste | tr -d '[:space:]')" | base64)" -- npx -y @azure-devops/mcp ORG --authentication pat
+```
+
+On Windows, write the PowerShell equivalent, using `Get-Clipboard` and `[Convert]::ToBase64String`. The server needs the base64 of `pat:&lt;token&gt;`. Then have them restart Claude Code and go to step 5.
+
+### Connect another app
+
+Add a local MCP server in the app's own MCP settings, using its current documentation for the file and format. The server is `npx -y @azure-devops/mcp ORG --authentication pat`, and the environment variable `PERSONAL_ACCESS_TOKEN` holds the base64 of `pat:&lt;token&gt;`. Give the user a command that encodes the clipboard and writes the setting, so the token stays out of chat. Then have them restart the app and go to step 5.
+
+## 4. Remote route (Entra organizations only)
+
+**GitHub Copilot:** add an HTTP MCP server with the URL `https://mcp.dev.azure.com/ORG` in the app's MCP settings, then complete the sign-in it prompts for and go to step 5.
+
+**Claude Code or Cursor:** follow the section for that app on the Microsoft page from step 2. For Claude Code, it covers creating an Entra app registration, adding the redirect URI `http://localhost:3118/callback`, turning on public client flows, adding the Azure DevOps MCP permissions, and granting admin consent. Then, for Claude Code:
+
+```
+claude mcp add --scope user --transport http ado https://mcp.dev.azure.com/ORG --client-id CLIENT_ID --callback-port 3118
+```
+
+Have them restart Claude Code, run `/mcp`, and complete the browser sign-in with their Entra account. If they lack permission to register an app or grant consent, offer two choices: ask a tenant administrator, or use the local route.
+
+## 5. Confirm it works
+
+Tools appear only in a session started after setup, so this check happens in a fresh session. If you're in that fresh session, run it yourself. Otherwise, have the user ask the following in a new chat and tell you what happened:
+
+&gt; What are my projects and tasks in ADO?
+
+Success means the app uses its Azure DevOps tools and names their real project. Offer a write test only with their go-ahead, because it changes real data.
+
+Then give them these starters:
+
+- "List my open tasks in ADO."
+- "Create a task in [project] called [title]."
+- "Mark task [number] as done."
+
+Tell them what happens next: when the token expires or they revoke it, the ADO tools stop working until they repeat step 3 with a new token.
+
+## Common problems
+
+| What happens | Likely cause | Fix |
+|---|---|---|
+| Script says ADO rejected the token | Wrong clipboard contents, a token for another organization, or a missing scope | Create a new token as in step 3, copy it, and run the script again. |
+| `az login` or browser sign-in gets 403 "has not been materialized", or `AADSTS9002332` | Sign-in used an identity the organization doesn't know. Microsoft-account organizations can't use Azure CLI sign-in this way. | Use the token route. |
+| Tools missing after restart | The app wasn't fully quit, or it rewrote its config while open | Fully quit it, run the script again while it's closed, and reopen it. |
+| Desktop reports that the server failed | It can't find Node, often because a Node version was removed | Run the script again to refresh the path. Logs are in `~/Library/Logs/Claude` on a Mac, in `mcp-server-azure-devops.log`. |
+| The script reports success, but Desktop still doesn't see the server on Windows | A Microsoft Store install may keep its config elsewhere | Open Desktop's Settings &gt; Developer &gt; Edit Config, compare that file's location with the path the script printed, and copy the entry across. |
+| New Token is missing or scopes are restricted | An administrator's policy limits tokens | Ask the organization's administrator. |
+| A task fails with a permissions error | The token lacks that scope | Edit the token's scopes on the token page, or create a new one with the extra scope. |
+</pre>
+      </div>
+    </section>
+
+    <section class="status">
+      <h2>What's been tested</h2>
+      <ul>
+        <li>
+          <strong>Tested:</strong> the Claude Desktop setup script on a Mac, including rejecting a
+          bad token, leaving a broken config alone, and starting the server from the config it
+          writes, then listing a real project. The Claude Code token setup on a Mac has also been
+          run against a real organization.
+        </li>
+        <li>
+          <strong>Not tested:</strong> anything on Windows, the remote routes, and the Copilot,
+          Cursor and Codex setups. Those follow Microsoft's documentation.
+        </li>
+      </ul>
+      <p>
+        Sources:
+        <a href="https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server"
+          >Remote MCP Server</a
+        >, <a href="https://github.com/microsoft/azure-devops-mcp">azure-devops-mcp</a>,
+        <a
+          href="https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate"
+          >Personal access tokens</a
+        >,
+        <a
+          href="https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/connect-organization-to-azure-ad"
+          >Connect an organization to Entra</a
+        >,
+        <a
+          href="https://devblogs.microsoft.com/devops/retirement-of-global-personal-access-tokens-in-azure-devops/"
+          >Global PAT retirement</a
+        >. Microsoft's support list changes, so its pages win if they disagree with this one. This
+        is an independent guide, not affiliated with Microsoft or Anthropic.
+      </p>
+    </section>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

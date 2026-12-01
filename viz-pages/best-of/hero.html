@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Best of the explorables — hero card</title>
+    <!-- The OG card for best-of. viz verify --og clips to .og-card → og.auto.png. -->
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/viz-og.css" />
+    <style>
+      :root {
+        --tv: var(--c5);
+        --hoops: var(--warn);
+        --tech: var(--accent);
+        --tools: var(--good);
+      }
+      html,
+      body {
+        margin: 0;
+        background: #05060a;
+      }
+      .ladder {
+        list-style: none;
+        margin: 4px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 5px;
+      }
+      .ladder li {
+        --k: var(--tech);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 17px;
+        color: var(--text);
+        padding: 3px 10px 3px 0;
+        border-left: 4px solid var(--k);
+        background: linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--k) 16%, transparent),
+          transparent 85%
+        );
+        border-radius: 0 6px 6px 0;
+      }
+      .ladder li:nth-child(n + 7) {
+        opacity: 0.8;
+      }
+      .ladder .r {
+        font: 700 15px/1 var(--mono);
+        color: var(--k);
+        width: 30px;
+        text-align: right;
+      }
+      .ladder .tv {
+        --k: var(--tv);
+      }
+      .ladder .hoops {
+        --k: var(--hoops);
+      }
+      .ladder .tools {
+        --k: var(--tools);
+      }
+      .chip.tech .tk {
+        background: var(--tech);
+      }
+      .chip.tv .tk {
+        background: var(--tv);
+      }
+      .chip.hoops .tk {
+        background: var(--hoops);
+      }
+      .chip.tools .tk {
+        background: var(--tools);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="og-card">
+      <div class="frame"></div>
+      <div class="left">
+        <div class="eyebrow"><span class="dot"></span>rascaltwo · explorables</div>
+        <h1 class="title">Best of the<br /><span class="hl">explorables.</span></h1>
+        <div class="essence">
+          Twelve interactive explainers, <span class="hl">strongest first</span>.
+        </div>
+        <div class="sub">
+          TV plots drawn as maps, basketball moves in 3D, and tech taken apart until it makes sense.
+        </div>
+        <div class="chips">
+          <span class="chip tv"><span class="tk"></span>TV</span>
+          <span class="chip hoops"><span class="tk"></span>Basketball</span>
+          <span class="chip tech"><span class="tk"></span>Tech</span>
+          <span class="chip tools"><span class="tk"></span>Tools</span>
+        </div>
+      </div>
+      <div class="right">
+        <div class="panel">
+          <div class="panel-cap">
+            <span class="t">The lineup</span>
+            <span class="s">ranked</span>
+          </div>
+          <ol class="ladder">
+            <li class="tv">
+              <span class="r">1</span><span class="nm">FROM S1E1: day into night</span>
+            </li>
+            <li class="tools">
+              <span class="r">2</span><span class="nm">Rough.js playground</span>
+            </li>
+            <li class="tv">
+              <span class="r">3</span><span class="nm">FROM S2E1: the tunnels</span>
+            </li>
+            <li class="hoops"><span class="r">4</span><span class="nm">The Closeout</span></li>
+            <li class="hoops"><span class="r">5</span><span class="nm">The Euro Step</span></li>
+            <li class="tech">
+              <span class="r">6</span><span class="nm">AI Risk Coverage Map</span>
+            </li>
+            <li class="tv">
+              <span class="r">7</span><span class="nm">Paradise S2 (spoilers)</span>
+            </li>
+            <li class="tv"><span class="r">8</span><span class="nm">FROM: a field guide</span></li>
+            <li class="tech">
+              <span class="r">9</span><span class="nm">RFPs in, cited records out</span>
+            </li>
+            <li class="tools"><span class="r">10</span><span class="nm">AI tidemark</span></li>
+            <li class="tech">
+              <span class="r">11</span><span class="nm">Compose → Kubernetes → Helm</span>
+            </li>
+            <li class="tech">
+              <span class="r">12</span><span class="nm">Docker Compose → Podman</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
