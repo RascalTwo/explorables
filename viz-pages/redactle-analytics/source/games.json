@@ -1,0 +1,60 @@
+{
+  "freeWordsFrom": "russian-revolution.article.json",
+  "games": [
+    {
+      "id": "riga",
+      "title": "Riga",
+      "room": "https://redactle.net/en/g/oAKmYm9",
+      "hars": [
+        "riga.har"
+      ],
+      "priorFrom": "russian-revolution",
+      "notes": [
+        "The person who captured the HAR (Player 95) joined the room but made no guesses."
+      ]
+    },
+    {
+      "id": "russian-revolution",
+      "title": "Russian Revolution",
+      "room": "https://redactle.net/en/g/yKCUqUT",
+      "hars": [
+        "russian-revolution-rejoin.har"
+      ],
+      "priorFrom": "riga",
+      "notes": [
+        "A rejoin capture on 15 Oct found the room expired: the server replayed no guesses, so per-guess times are lost."
+      ]
+    },
+    {
+      "id": "electrical-engineering",
+      "title": "Electrical engineering",
+      "room": "https://redactle.net/en/g/FdUkNZv",
+      "hars": [
+        "electrical-engineering.har",
+        "electrical-engineering-rejoin.har"
+      ],
+      "priorFrom": "riga",
+      "notes": []
+    },
+    {
+      "id": "east-india-company",
+      "title": "East India Company",
+      "room": "https://redactle.net/en/g/UZMoagx",
+      "hars": [
+        "east-india-company.har"
+      ],
+      "priorFrom": "riga",
+      "notes": []
+    },
+    {
+      "id": "elementary-particle",
+      "title": "Elementary particle",
+      "room": "https://redactle.net/en/g/pzqgxUN",
+      "hars": [
+        "elementary-particle.har"
+      ],
+      "priorFrom": "riga",
+      "notes": []
+    }
+  ]
+}

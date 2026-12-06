@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viz:uid" content="v-0410c662e7f3" />
+    <meta name="viz:posture" content="public" />
+    <meta name="viz:listed" content="unlisted" />
+    <title>The owned-stack RAG — the other end of the spectrum</title>
+    <meta
+      name="viz:title"
+      content="The owned-stack RAG — a self-built Spring AI service, swappable with RAGFlow"
+    />
+    <meta
+      name="viz:description"
+      content="The opposite end of the spectrum from turnkey RAGFlow: a self-built Spring AI service that owns every choice, speaks a RAGFlow-compatible retrieval API so it swaps via one environment variable, and is built from pgvector+RRF, a Docling sidecar, and Microsoft GraphRAG. What's locked, what's swappable, and how it stacks up to RAGFlow."
+    />
+    <meta name="viz:tag" content="RAG" />
+    <meta name="viz:tag" content="Spring AI" />
+    <meta name="viz:tag" content="RAGFlow" />
+    <meta name="viz:tag" content="Architecture" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <style>
+      body {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px 20px 120px;
+        font: 15px/1.6 var(--sans);
+        color: var(--text);
+        background: var(--bg);
+      }
+      a {
+        color: var(--accent);
+      }
+      h1 {
+        font-size: 32px;
+        letter-spacing: -0.6px;
+        margin: 6px 0 4px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 16px;
+        max-width: 880px;
+      }
+      h2.section {
+        font-size: 24px;
+        margin: 58px 0 4px;
+        letter-spacing: -0.4px;
+      }
+      h2.section .n {
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        margin-right: 10px;
+        opacity: 0.8;
+      }
+      .depth {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: block;
+        margin: 0 0 -2px;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 26px 0 6px;
+      }
+      .lede {
+        color: var(--muted);
+        max-width: 880px;
+        margin: 4px 0 18px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 16px 18px;
+        margin: 14px 0;
+      }
+      .panel-2 {
+        background: var(--panel-2);
+      }
+      .mono {
+        font-family: var(--mono);
+        font-size: 12.5px;
+      }
+      .pill {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .pill.good {
+        color: var(--good);
+        border-color: color-mix(in srgb, var(--good) 50%, transparent);
+      }
+      .pill.warn {
+        color: var(--warn);
+        border-color: color-mix(in srgb, var(--warn) 50%, transparent);
+      }
+      .pill.acc {
+        color: var(--accent);
+        border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+      }
+      .hl {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .accent {
+        color: var(--accent);
+      }
+      /* mutability tiers */
+      .tier {
+        display: inline-block;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 1px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+      }
+      .tier.swap {
+        color: var(--good);
+        border-color: color-mix(in srgb, var(--good) 55%, transparent);
+        background: color-mix(in srgb, var(--good) 12%, transparent);
+      }
+      .tier.toggle {
+        color: var(--accent);
+        border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+      }
+      .tier.tune {
+        color: var(--warn);
+        border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+        background: color-mix(in srgb, var(--warn) 12%, transparent);
+      }
+      .tier.fix {
+        color: var(--muted);
+        background: var(--panel-2);
+      }
+      .tiers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin: 10px 0 16px;
+      }
+      .tiers .leg {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+      }
+      .mut {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+        gap: 10px;
+      }
+      .mut .item {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 10px 12px;
+      }
+      .mut .item .nm {
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+      .mut .item .bg {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin-bottom: 5px;
+      }
+      .mut .item .dt {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+      @media (max-width: 560px) {
+        .mut {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* spectrum bar */
+      .spectrum {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+        margin: 16px 0 8px;
+      }
+      .spectrum .pole {
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 12px 14px;
+        background: var(--panel);
+        position: relative;
+      }
+      .spectrum .pole.here {
+        border-color: color-mix(in srgb, var(--good) 60%, transparent);
+        background: color-mix(in srgb, var(--good) 9%, transparent);
+      }
+      .spectrum .pole .lbl {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .spectrum .pole.here .lbl {
+        color: var(--good);
+      }
+      .spectrum .pole .nm {
+        font-weight: 600;
+        margin: 4px 0 4px;
+      }
+      .spectrum .pole .d {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+      .spectrum .arrow {
+        grid-column: 1 / -1;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      @media (max-width: 760px) {
+        .spectrum {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* pipeline rail */
+      .rail {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        flex-wrap: wrap;
+        margin: 16px 0 6px;
+      }
+      .stage {
+        flex: 1 1 0;
+        min-width: 130px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 10px 12px;
+        position: relative;
+        margin-right: 22px;
+        margin-bottom: 12px;
+      }
+      .stage::after {
+        content: "→";
+        position: absolute;
+        right: -18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 18px;
+      }
+      .stage:last-child::after,
+      .stage.tail::after {
+        content: "";
+      }
+      .stage .k {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .stage .t {
+        font-weight: 600;
+        margin: 3px 0 2px;
+        font-size: 13.5px;
+      }
+      .stage .d {
+        font-size: 11.5px;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+      .stage .side {
+        font-size: 10.5px;
+        color: var(--good);
+        margin-top: 4px;
+        font-weight: 600;
+      }
+
+      /* swap diagram */
+      .swapwrap {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 14px;
+        align-items: center;
+        margin: 14px 0;
+      }
+      .swapwrap .box {
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 12px 14px;
+        background: var(--panel);
+      }
+      .swapwrap .box.ragflow {
+        border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      }
+      .swapwrap .box.owned {
+        border-color: color-mix(in srgb, var(--good) 50%, transparent);
+      }
+      .swapwrap .box .h {
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+      .swapwrap .box .d {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .swapwrap .flip {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .swapwrap .flip .knob {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--good);
+        display: block;
+        margin-top: 4px;
+      }
+      @media (max-width: 760px) {
+        .swapwrap {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* compare table */
+      table.data {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 12.5px;
+        margin: 10px 0;
+      }
+      table.data th,
+      table.data td {
+        border: 1px solid var(--border);
+        padding: 6px 9px;
+        text-align: left;
+        vertical-align: top;
+      }
+      table.data th {
+        background: var(--panel-2);
+        color: var(--muted);
+        font-weight: 600;
+      }
+      table.data td.win {
+        color: var(--good);
+      }
+      table.data td.tie {
+        color: var(--warn);
+      }
+
+      .cols2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 820px) {
+        .cols2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .note {
+        font-size: 12.5px;
+        color: var(--muted);
+        border-top: 1px dashed var(--border);
+        margin-top: 10px;
+        padding-top: 8px;
+      }
+      .kicker {
+        color: var(--good);
+        font-weight: 600;
+      }
+      ul.tight {
+        margin: 6px 0;
+        padding-left: 18px;
+      }
+      ul.tight li {
+        margin: 4px 0;
+      }
+      .foot {
+        margin-top: 60px;
+        border-top: 1px solid var(--border);
+        padding-top: 16px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .big {
+        font-size: 19px;
+        color: var(--text);
+        font-weight: 600;
+      }
+      code {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      class="panel"
+      style="
+        border-color: var(--warn);
+        background: color-mix(in srgb, var(--warn) 8%, transparent);
+        margin-bottom: 14px;
+      "
+    >
+      <strong style="color: var(--warn)">A worked example from an evaluation, not a recommendation.</strong>
+      It shows one end of the turnkey↔build spectrum as it was actually built and measured. The two
+      ends side by side, and when to pick which: <a href="../rag-solution-comparison/">Which RAG engine?</a>
+    </div>
+
+    <h1>The owned-stack RAG</h1>
+    <p class="sub">
+      The opposite end of the spectrum from turnkey RAGFlow: a self-built
+      <span class="hl">Spring AI</span> service that owns every choice, yet
+      <span class="hl">hot-swaps with RAGFlow by changing one environment variable</span>.
+    </p>
+
+    <p class="lede" style="margin-top: 14px">
+      RAGFlow is the most batteries-included RAG you can get — you configure it and it does
+      everything. This is the deliberate <em>other</em> end: full ownership and full
+      customizability, kept inside the Java ecosystem, never limited by a product's choices but
+      forced to make (and write) every one. It's not "assembly" (raw JDK + hand-rolled vector math);
+      it's the <span class="hl">library tier</span> — Spring AI — with sidecars for the two things
+      not worth reinventing.
+    </p>
+
+    <!-- ─────────────────────────── 1. the spectrum ─────────────────────────── -->
+    <h2 class="section">
+      <span class="depth">where this sits</span><span class="n">1</span>One axis: turnkey ⟷ owned
+    </h2>
+    <p class="lede">
+      Same job, opposite philosophies. We keep RAGFlow <em>and</em> build this, so both ends of the
+      spectrum are on the table.
+    </p>
+    <div class="spectrum">
+      <div class="pole">
+        <div class="lbl">turnkey · today</div>
+        <div class="nm">RAGFlow</div>
+        <div class="d">
+          One box. DeepDoc parsing, chunking, hybrid, rerank, RAPTOR + GraphRAG — all out of the
+          box. You configure; it decides.
+        </div>
+      </div>
+      <div class="pole here">
+        <div class="lbl">owned · this design</div>
+        <div class="nm">Spring AI service</div>
+        <div class="d">
+          You own every choice and write the glue. Library primitives + sidecars. Never constrained
+          by a product — but you make the calls.
+        </div>
+      </div>
+      <div class="pole">
+        <div class="lbl">too far</div>
+        <div class="nm">Raw JDK + Lucene</div>
+        <div class="d">
+          Hand-roll embeddings HTTP, vector math, BM25. Maximum control, maximum toil. Explicitly
+          <em>not</em> what we want.
+        </div>
+      </div>
+      <div class="arrow">
+        ◀ configure it, it does everything &nbsp;·&nbsp; own everything, write the code ▶
+      </div>
+    </div>
+    <!-- ─────────────────────────── 2. the hot-swap trick ─────────────────────────── -->
+    <h2 class="section">
+      <span class="depth">the one trick</span><span class="n">2</span>API compatibility = literal
+      hot-swap
+    </h2>
+    <p class="lede">
+      The owned service <span class="hl">speaks a RAGFlow-compatible retrieval API</span> (the
+      subset actually used). So "swap RAGFlow for the owned build" is one environment variable — per
+      side, no code change.
+    </p>
+    <div class="swapwrap">
+      <div class="box ragflow">
+        <div class="h">RAGFlow</div>
+        <div class="d">the turnkey box, on its own engine + parsers + deep layer</div>
+      </div>
+      <div class="flip">⟷ flip<span class="knob">one environment variable</span></div>
+      <div class="box owned">
+        <div class="h">Owned Spring AI build</div>
+        <div class="d">pgvector + RRF · Docling · MS GraphRAG · the gateway</div>
+      </div>
+    </div>
+    <p class="lede" style="margin-top: 6px">
+      Both sides are driven, unchanged, by the same two clients on either side of the store:
+    </p>
+    <table class="data">
+      <tr>
+        <th>Caller</th>
+        <th>What it is</th>
+        <th>How it points at a backend</th>
+      </tr>
+      <tr>
+        <td>Java read side</td>
+        <td>
+          a retrieval client behind one stable <span class="hl">retrieve(query, k)</span> interface
+        </td>
+        <td>one environment variable</td>
+      </tr>
+      <tr>
+        <td>Python write side</td>
+        <td>the write-side reconcilers (website · git · s3)</td>
+        <td>one environment variable</td>
+      </tr>
+    </table>
+    <div class="note">
+      Compatibility scope is bounded to the <span class="hl">~11 endpoints</span> actually consumed,
+      returning RAGFlow's <code>{code, data, message}</code> envelope. Two contracts are
+      load-bearing: the document keyword keeps its file extension (citations strip the stem), and
+      the source-URI + content-hash metadata persist verbatim (the reconcilers' change-detection).
+    </div>
+
+    <!-- ─────────────────────────── 3. architecture ─────────────────────────── -->
+    <h2 class="section">
+      <span class="depth">the build</span><span class="n">3</span>Architecture — what runs, and who
+      owns it
+    </h2>
+    <p class="lede">
+      The classic pipeline, but every stage is ours to choose. Green = a sidecar/service we lean on
+      instead of reinventing.
+    </p>
+    <div class="rail">
+      <div class="stage">
+        <div class="k">1 · parse</div>
+        <div class="t">doc → clean text</div>
+        <div class="d">
+          HTML / MD / PDF → text; the parser is swappable for higher table/layout fidelity
+        </div>
+        <div class="side">↳ Tika (in-proc)</div>
+      </div>
+      <div class="stage">
+        <div class="k">2 · chunk</div>
+        <div class="t">split</div>
+        <div class="d">naive ~128-tok default; ours to tune</div>
+      </div>
+      <div class="stage">
+        <div class="k">3 · embed</div>
+        <div class="t">vectors</div>
+        <div class="d">via the LiteLLM gateway</div>
+        <div class="side">↳ local-embed</div>
+      </div>
+      <div class="stage">
+        <div class="k">4 · index</div>
+        <div class="t">store</div>
+        <div class="d">dense + keyword, one Postgres</div>
+        <div class="side">↳ pgvector + FTS</div>
+      </div>
+      <div class="stage tail">
+        <div class="k">5 · retrieve</div>
+        <div class="t">hybrid → rerank</div>
+        <div class="d">RRF fuse, then cross-encoder</div>
+        <div class="side">↳ local-rerank</div>
+      </div>
+    </div>
+    <div class="cols2" style="margin-top: 8px">
+      <div class="panel">
+        <h3 style="margin-top: 2px">Reused, not rebuilt</h3>
+        <ul class="tight">
+          <li>
+            <span class="hl">LiteLLM gateway</span> — embeddings (<span class="mono"
+              >nomic-embed-text</span
+            >), chat, and the rerank lane (<span class="mono">bge-reranker-base</span> via TEI).
+            Already running.
+          </li>
+          <li>
+            <span class="hl">Apache Tika</span> (via Spring AI) — in-process HTML/MD/PDF → clean
+            text (bundles PDFBox). <span class="hl">Docling Serve</span> is the drop-in swap when
+            higher layout/table fidelity is needed.
+          </li>
+          <li>
+            <span class="hl">MS GraphRAG</span> sidecar — the graph deep layer (incremental);
+            self-manages Parquet + LanceDB on a volume.
+          </li>
+        </ul>
+      </div>
+      <div class="panel panel-2">
+        <h3 style="margin-top: 2px">Written by us</h3>
+        <ul class="tight">
+          <li>
+            The <span class="hl">RAGFlow-compatible retrieval API</span> surface + its async
+            parse/progress semantics.
+          </li>
+          <li>
+            The <span class="hl">RRF hybrid query</span> (~100 lines of SQL — Spring AI's pgvector
+            store has no hybrid knob).
+          </li>
+          <li>Chunking, prompt/retrieval assembly, and the reconciler-facing lifecycle.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      Footprint, honestly: RAGFlow's <em>one</em> box becomes the
+      <span class="hl">Java service + two sidecars + Postgres</span>. Ownership has an ops cost.
+    </div>
+
+    <!-- ─────────────────────────── 4. locked vs swappable ─────────────────────────── -->
+    <h2 class="section">
+      <span class="depth">the knobs</span><span class="n">4</span>What's locked, what's swappable
+    </h2>
+    <div class="tiers">
+      <span class="leg"
+        ><span class="tier fix">locked</span> a deliberate, load-bearing choice</span
+      >
+      <span class="leg"
+        ><span class="tier swap">swappable</span> bring your own / drop-in alternative</span
+      >
+      <span class="leg"><span class="tier toggle">toggleable</span> on ↔ off</span>
+      <span class="leg"><span class="tier tune">tunable</span> a dial</span>
+    </div>
+    <div class="mut">
+      <div class="item">
+        <div class="nm">Core framework</div>
+        <div class="bg"><span class="tier fix">locked</span></div>
+        <div class="dt">
+          Spring Boot 4 / Spring AI 2.0. Embabel is an option for agentic flows (it builds
+          <em>on</em> Spring AI).
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">Service shape</div>
+        <div class="bg"><span class="tier fix">locked</span></div>
+        <div class="dt">
+          Standalone, RAGFlow-compatible retrieval API — the whole hot-swap depends on it.
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">Parser</div>
+        <div class="bg"><span class="tier swap">2+ options</span></div>
+        <div class="dt">
+          Tika (clean text) · <span class="hl">Docling Serve</span> for layout fidelity · MinerU for
+          CJK. Swap by configuration.
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">Vector store</div>
+        <div class="bg"><span class="tier swap">swappable</span></div>
+        <div class="dt">
+          <span class="hl">pgvector</span> (one Postgres). SQL Server native vector only if mandated
+          (~100-line adapter).
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">Retrieval</div>
+        <div class="bg">
+          <span class="tier toggle">toggleable</span><span class="tier tune">tunable</span>
+        </div>
+        <div class="dt">
+          <span class="hl">Hybrid</span> = pgvector + FTS + RRF. Dense-only is one flag; top-k /
+          threshold are dials.
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">Keyword / BM25</div>
+        <div class="bg"><span class="tier swap">swappable</span></div>
+        <div class="dt">
+          Built-in Postgres FTS, with a true-BM25 Postgres extension available as a drop-in upgrade.
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">Reranker</div>
+        <div class="bg">
+          <span class="tier swap">swappable</span><span class="tier toggle">toggleable</span>
+        </div>
+        <div class="dt">
+          Reuse <span class="hl">local-rerank</span> (bge-reranker-base/TEI). Swap the model; turn
+          the step off.
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">Embeddings / LLM</div>
+        <div class="bg"><span class="tier swap">swappable</span></div>
+        <div class="dt">
+          Any OpenAI-compatible endpoint via the LiteLLM gateway — already wired.
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">GraphRAG (deep)</div>
+        <div class="bg">
+          <span class="tier swap">swappable</span><span class="tier toggle">toggleable</span>
+        </div>
+        <div class="dt">
+          <span class="hl">MS GraphRAG OSS, incremental</span> — self-hostable, so it's the
+          deep-layer choice.
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">RAPTOR (deep)</div>
+        <div class="bg"><span class="tier toggle">toggleable</span></div>
+        <div class="dt">
+          No Java/OSS lib — a port rather than an import, so it's an optional hierarchical layer,
+          off by default.
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">Churn policy</div>
+        <div class="bg"><span class="tier fix">none</span></div>
+        <div class="dt">
+          Incremental graph index dissolves the "off during churn / regenerate" dance.
+        </div>
+      </div>
+      <div class="item">
+        <div class="nm">Pipeline shape</div>
+        <div class="bg"><span class="tier fix">locked</span></div>
+        <div class="dt">parse → chunk → embed → index → retrieve, in that order.</div>
+      </div>
+    </div>
+
+    <!-- ─────────────────────────── 5. vs RAGFlow ─────────────────────────── -->
+    <h2 class="section">
+      <span class="depth">head to head</span><span class="n">5</span>How it stacks up to RAGFlow
+    </h2>
+    <p class="lede">
+      Can the owned build match the turnkey one? Mostly yes — at the cost of writing and operating
+      more.
+    </p>
+    <table class="data">
+      <tr>
+        <th>Capability</th>
+        <th>RAGFlow (turnkey)</th>
+        <th>Owned Spring AI build</th>
+      </tr>
+      <tr>
+        <td>Document parsing</td>
+        <td>DeepDoc (built-in OCR/table/layout)</td>
+        <td class="tie">Tika clean text, swappable to Docling for layout fidelity</td>
+      </tr>
+      <tr>
+        <td>Chunking</td>
+        <td>built-in methods</td>
+        <td class="win">ours — any strategy we want</td>
+      </tr>
+      <tr>
+        <td>Embeddings</td>
+        <td>via gateway</td>
+        <td class="tie">via the same gateway</td>
+      </tr>
+      <tr>
+        <td>Vector store</td>
+        <td>Infinity (its engine)</td>
+        <td class="win">pgvector — one Postgres, no extra engine</td>
+      </tr>
+      <tr>
+        <td>Hybrid (dense + sparse)</td>
+        <td>out of the box</td>
+        <td class="tie">pgvector + FTS + RRF (our query)</td>
+      </tr>
+      <tr>
+        <td>Reranking</td>
+        <td>out of the box</td>
+        <td class="tie">same local-rerank lane, reused</td>
+      </tr>
+      <tr>
+        <td>RAPTOR</td>
+        <td>built-in (batch)</td>
+        <td>optional hierarchical layer, off by default</td>
+      </tr>
+      <tr>
+        <td>GraphRAG</td>
+        <td>built-in (batch — off during churn)</td>
+        <td class="win">MS GraphRAG, <span class="hl">incremental</span> — no churn dance</td>
+      </tr>
+      <tr>
+        <td>Citations / grounding</td>
+        <td>chunks + metadata</td>
+        <td class="tie">same — we return chunks; the app grounds</td>
+      </tr>
+      <tr>
+        <td>Customizability / ownership</td>
+        <td>product's choices</td>
+        <td class="win">total — every knob is ours</td>
+      </tr>
+      <tr>
+        <td>Footprint</td>
+        <td class="win">one box</td>
+        <td>service + 2 sidecars + Postgres</td>
+      </tr>
+      <tr>
+        <td>Custom code to maintain</td>
+        <td class="win">near zero</td>
+        <td>the compatibility shim + RRF + wiring</td>
+      </tr>
+      <tr>
+        <td>License</td>
+        <td>Apache-2.0</td>
+        <td class="tie">Apache-2.0 throughout</td>
+      </tr>
+    </table>
+    <div class="note">
+      <span class="kicker">Verdict</span> ~90% feature parity with total ownership. The two real
+      costs of leaving the turnkey box: you <em>operate</em> two extra sidecars, and you
+      <em>write</em> the compatibility shim + the RRF query. That's the price of "never limited by
+      the product's choices."
+    </div>
+
+    <!-- ─────────────────────────── 6. deep layer ─────────────────────────── -->
+    <h2 class="section">
+      <span class="depth">the deep layer call</span><span class="n">6</span>Why MS GraphRAG, why not
+      LazyGraphRAG
+    </h2>
+    <div class="cols2">
+      <div class="panel">
+        <h3 style="margin-top: 2px">
+          <span class="pill good">chosen</span> MS GraphRAG, incremental
+        </h3>
+        <ul class="tight">
+          <li>Self-hostable, Apache-2.0, runs as a Python sidecar.</li>
+          <li>
+            <span class="hl">Incremental</span> indexing → document churn doesn't force a full
+            reprocess.
+          </li>
+          <li>
+            No external DB — self-manages Parquet + an embedded LanceDB on a volume; uses our
+            gateway.
+          </li>
+          <li>
+            Cost: per-update LLM calls; a second (internal, invisible) vector store alongside
+            pgvector.
+          </li>
+        </ul>
+      </div>
+      <div class="panel panel-2">
+        <h3 style="margin-top: 2px"><span class="pill warn">not usable</span> LazyGraphRAG</h3>
+        <ul class="tight">
+          <li>Tempting: ~0.1% of GraphRAG's index cost, ~4% of its global-query cost.</li>
+          <li>
+            But <span class="hl">+2–8s per query</span> (defers summarization to query time; no
+            repeat-query cache by default).
+          </li>
+          <li>
+            <span class="hl">Decisive:</span> not self-hostable OSS — it ships inside Azure
+            products, so it can't be self-hosted. It fails the self-hostable + good-license rule,
+            which is why the design uses MS GraphRAG instead.
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot">
+      <p class="big">A worked example of the build end of the RAG spectrum.</p>
+      <p>
+        The design in one line: an owned Spring AI service (RAGFlow-compatible) · hybrid retrieval
+        in Postgres (pgvector + FTS + RRF) · an incremental MS GraphRAG deep-layer sidecar. Every
+        knob is owned, the retrieval API stays compatible with turnkey RAGFlow, and swapping between
+        the two is a single environment variable.
+      </p>
+    </div>
+  </body>
+</html>

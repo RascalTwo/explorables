@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>redactle-analytics — hero card</title>
+    <!-- The OG / hero card. `viz verify <url> --og` renders THIS file and clips to .og-card
+     → og.auto.png. hero.ts fills the figure from the same data/*.json the page reads. -->
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/viz-og.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #05060a;
+      }
+      .og-card > .left {
+        width: 540px;
+        padding-right: 8px;
+      }
+      .og-card > .right {
+        padding: 48px 52px 48px 0;
+      }
+      .og-card .panel {
+        width: 100%;
+      }
+      .og-card .title {
+        font-size: 58px;
+      }
+      .redact {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 4px;
+        font-size: 14px;
+        line-height: 20px;
+        margin: 2px 0 14px;
+        height: 145px;
+        position: relative;
+        overflow: hidden;
+      }
+      .redact .free {
+        color: var(--faint);
+      }
+      .redact .found {
+        padding: 0 4px;
+        border-radius: 3px;
+        color: var(--text);
+        font-weight: 600;
+      }
+      .redact .bar {
+        height: 16px;
+        margin-top: 2px;
+        border-radius: 2px;
+        background: #000;
+        box-shadow: inset 0 0 0 1px var(--border);
+      }
+      .curves text {
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="og-card">
+      <div class="frame"></div>
+
+      <div class="left">
+        <div class="eyebrow"><span class="dot"></span>Redactle · guessing analytics</div>
+
+        <h1 class="title">Every guess,<br /><span class="hl">un-redacted.</span></h1>
+
+        <div class="essence">
+          Multiplayer rooms and their hidden Wikipedia articles, rebuilt from their
+          <span class="hl">network captures</span>.
+        </div>
+
+        <div class="sub">
+          Who guessed what and when, how each article opened up, and how the room did against a
+          guesser who had already read the page.
+        </div>
+
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="right">
+        <div class="panel">
+          <div class="panel-cap">
+            <span class="t" id="paraTitle">Riga, at the solve</span>
+            <span class="s">tint = who found it · black = never guessed</span>
+          </div>
+          <div class="redact" id="para"></div>
+
+          <div class="panel-cap">
+            <span class="t">Article revealed</span>
+            <span class="s">share of hidden words opened, first guess → solve</span>
+          </div>
+          <svg class="graph curves" id="curves" viewBox="0 0 540 150" fill="none"></svg>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./hero.js"></script>
+  </body>
+</html>

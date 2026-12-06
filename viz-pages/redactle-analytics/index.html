@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Redactle guessing analytics</title>
+    <!-- Publish posture — the SOLE source of truth for viz publish. Default "local" = stays
+     on this machine, never published. Change to "public" (open web) or "private"
+     (magic-link sealed) ONLY when you intend to share this viz. -->
+    <meta name="viz:uid" content="v-e0e5cf35d47a" />
+    <meta name="viz:posture" content="public" />
+    <meta name="viz:listed" content="listed" />
+    <meta name="viz:bundle" content="data/" />
+    <meta name="viz:title" content="Redactle guessing analytics" />
+    <meta
+      name="viz:description"
+      content="Two Redactle games rebuilt from their network captures: who guessed what and when, how the article opened up, pauses and bursts, strategy, efficiency against a clairvoyant baseline, and an article replay. Driven entirely by data/*.json."
+    />
+    <!-- Spoilers — opt-in. Uncomment to blur this viz's hero image AND blurb on the public
+     index until a viewer clicks the card to reveal (the title stays visible). Lets you write
+     an honest, spoiler-full hero/description without spoiling anyone browsing the lobby.
+     (Does NOT affect the OG unfurl — a shared link still previews the full hero.) -->
+    <!-- <meta name="viz:spoiler" content="true"> -->
+    <!-- Safe defaults on BOTH axes: local = never published; unlisted = off the index even once
+     published (still reachable by direct URL). When you publish, set posture to public/private,
+     and set listed to "listed" to advertise it on the public index. -->
+    <meta
+      name="viz:tests"
+      content="smoke: model.ts is unit-tested against the real data files (tests/model.test.ts); the page only reads fixed JSON and has no form that changes what is computed"
+    />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <h1>Redactle guessing analytics</h1>
+          <p class="what" id="what">Loading…</p>
+        </div>
+      </header>
+
+      <nav class="sections" id="sections" role="tablist" aria-label="Section"></nav>
+
+      <div class="gameview" id="gameView">
+        <div class="games" id="games" role="group" aria-label="Game"></div>
+
+        <section class="panel transport" aria-label="Playhead">
+          <div class="btns">
+            <button id="bHome" title="Back to the start (Home)" aria-label="Back to the start">
+              ⏮
+            </button>
+            <button id="bPrev" title="Previous guess (←)" aria-label="Previous guess">◀</button>
+            <button id="bPlay" class="play" title="Play / pause (Space)">▶ Play</button>
+            <button id="bNext" title="Next guess (→)" aria-label="Next guess">▶|</button>
+            <button id="bEnd" title="Jump to the solve (End)" aria-label="Jump to the solve">
+              ⏭
+            </button>
+          </div>
+          <div class="scrub">
+            <input
+              id="scrub"
+              type="range"
+              min="0"
+              max="1"
+              step="any"
+              value="0"
+              aria-label="Playhead position"
+            />
+            <div class="speeds" id="speeds"><span>speed</span></div>
+          </div>
+          <div class="clock">
+            <div class="t" id="clock">0:00</div>
+            <div class="g" id="clockSub"></div>
+          </div>
+        </section>
+
+        <nav class="tabs" id="tabs" role="tablist" aria-label="Views of this game"></nav>
+      </div>
+      <main id="main" tabindex="-1"></main>
+      <p class="hint" id="hint">
+        <kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> step a guess (<kbd>Shift</kbd> ±10) ·
+        <kbd>Home</kbd><kbd>End</kbd> · <kbd>↑</kbd><kbd>↓</kbd> speed · the playhead is shared by
+        every tab; click any chart mark to move it.
+      </p>
+      <footer class="credits" id="credits">
+        <p id="creditArticles"></p>
+        <p>
+          Article text is from Wikipedia, © its contributors, used under
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Changes made:
+          the text is split into words and masked, and each word is shown or hidden according to the
+          recorded guesses. The article data in <code>data/</code> is shared under the same license.
+          Wikipedia and its contributors do not endorse this page.
+        </p>
+        <p>
+          An unofficial fan analysis of games played on Redactle; not affiliated with, endorsed by
+          or sponsored by Redactle. Provided as is, without warranty.
+        </p>
+      </footer>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

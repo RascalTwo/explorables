@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A variable crossing two GitLab projects</title>
+    <meta name="viz:uid" content="v-3644c34be172" />
+    <meta name="viz:posture" content="local" />
+    <meta name="viz:listed" content="unlisted" />
+    <meta name="viz:title" content="A variable crossing two GitLab projects" />
+    <meta
+      name="viz:description"
+      content="How a CI/CD variable survives the hop from one GitLab project's pipeline into another's — proven live, with a negative control."
+    />
+    <meta name="viz:page-kind" content="exchange" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/exchange.css" />
+    <style>
+      /* ---- THIS page's vocabulary only ------------------------------------
+     Everything shared lives in /_kit/exchange.css. Put styling here when it
+     carries meaning specific to this exchange — a colour for one actor, a
+     class you attach to one wire with {cls:'…'}. Never add it to the kit:
+     every exchange in every repo shares that file.
+
+     Three kinds of line are worth keeping distinct in panel bodies, because
+     blurring them is how a diagram starts lying:
+       .src   what a specification says, cited
+       .ours  your own inference or deployment choice
+       .dive  a doorway to a page that draws the detail */
+      .src {
+        margin-top: 8px;
+        padding-top: 7px;
+        border-top: 1px solid #22314e;
+        color: #7a8699;
+        font-size: 9.5px;
+        line-height: 1.45;
+      }
+      .src b {
+        color: #93a4c0;
+        font-weight: 700;
+      }
+      .ours {
+        margin-top: 7px;
+        padding-left: 8px;
+        border-left: 1px dashed var(--warn);
+        color: #d9a95c;
+        font-size: 9.5px;
+        line-height: 1.45;
+      }
+      .ours b {
+        color: var(--warn);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .dive {
+        display: block;
+        margin-top: 10px;
+        padding: 8px 10px;
+        border-radius: 7px;
+        background: #151f3a;
+        border: 1px solid #3a5288;
+        color: #9fc6ff;
+        font-family: var(--sans);
+        text-decoration: none;
+        font-size: 10.5px;
+        line-height: 1.4;
+      }
+      .dive:hover {
+        background: #1d2c50;
+        border-color: var(--accent);
+        color: #cfe4ff;
+      }
+
+      .panelbox .body {
+        font-size: 10.5px;
+        line-height: 1.5;
+      }
+      .note {
+        color: #c6d4e8;
+        font-size: 10.5px;
+        line-height: 1.55;
+      }
+      .note b {
+        color: #fff;
+      }
+      .note code,
+      .body code {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        color: #7fd7ff;
+      }
+
+      /* The column-A spine: the same variable, re-materialising in each phase.
+     Dashed so it reads as "persists across a boundary", not "is sent". */
+      .wire.carry {
+        stroke-dasharray: 6 7;
+        opacity: 0.8;
+      }
+
+      /* ---- precedence ladder: vertical position encodes rank --------------- */
+      .lad {
+        position: relative;
+        padding-left: 24px;
+        margin-top: 2px;
+      }
+      .lad:before {
+        content: "";
+        position: absolute;
+        left: 9px;
+        top: 3px;
+        bottom: 3px;
+        width: 3px;
+        border-radius: 2px;
+        background: linear-gradient(180deg, var(--accent) 0%, #4aa8ff 28%, #2a3550 78%);
+      }
+      .lad-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        height: 25px;
+        font-size: 10px;
+        color: #8b9bb4;
+        border-bottom: 1px dotted #1b2740;
+        padding: 0 6px 0 4px;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+      }
+      .lad-row .n {
+        width: 15px;
+        text-align: right;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        color: #5b6b85;
+      }
+      .lad-row .t {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .lad-row .tag {
+        font-size: 8.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 2px 6px;
+        border-radius: 99px;
+        border: 1px solid #33415f;
+        color: #93a4c0;
+      }
+      .lad-row.win {
+        background: linear-gradient(90deg, rgba(252, 109, 38, 0.16), transparent);
+      }
+      .lad-row.win .tag {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .lad-row.lose {
+        background: linear-gradient(90deg, rgba(120, 140, 180, 0.13), transparent);
+      }
+      .lad-row.hot {
+        color: #fff;
+        font-weight: 600;
+        box-shadow: inset 0 0 0 1px #3a4761;
+      }
+      .lad-row.hot .n {
+        color: var(--accent);
+      }
+      .lad-row.hot.win {
+        background: linear-gradient(90deg, rgba(252, 109, 38, 0.34), transparent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      .ladkey {
+        margin-top: 9px;
+        font-size: 9.5px;
+        line-height: 1.5;
+        color: #7a8699;
+      }
+      .ladkey b {
+        color: var(--accent);
+      }
+
+      /* ---- yaml + log ------------------------------------------------------ */
+      .yml {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        line-height: 1.65;
+        white-space: pre;
+        overflow-x: auto;
+        color: #c6d4e8;
+      }
+      .log {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        line-height: 1.7;
+        white-space: pre;
+        color: #9fb3cc;
+      }
+      .log.ok {
+        color: #c6d4e8;
+      }
+      .log.bad {
+        color: #7a8699;
+      }
+      .log.win {
+        margin-top: 5px;
+        color: var(--good);
+        font-weight: 700;
+      }
+      .log.lose {
+        margin-top: 5px;
+        color: #ff6b6b;
+        font-weight: 700;
+      }
+
+      .logsrc {
+        margin-bottom: 7px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #22314e;
+        font-family: var(--sans);
+        font-size: 9.5px;
+        color: #7a8699;
+        letter-spacing: 0.02em;
+      }
+      .logsrc b.ok {
+        color: var(--good);
+      }
+      .logsrc b.bad {
+        color: #ff6b6b;
+      }
+
+      /* ---- verdict --------------------------------------------------------- */
+      .v-row {
+        margin-top: 5px;
+        padding-left: 2px;
+        font-size: 10px;
+        line-height: 1.45;
+      }
+      .v-yes {
+        color: var(--good);
+      }
+      .v-no {
+        color: #e0894a;
+      }
+
+      /* An empty panel is scaffolding the reader should not see. ONE RULE PER ID —
+     a single combined `:has()` selector latches in Chrome and stops
+     re-evaluating when the runtime rewrites `.body`. p-ladder and p-code are
+     filled by step 1 and never empty, so they are not listed. */
+      #p-log,
+      #p-verdict {
+        transition: opacity 0.35s ease;
+      }
+      #p-log:has(.body:empty) {
+        opacity: 0;
+      }
+      #p-verdict:has(.body:empty) {
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Content lives entirely in content.js; this file only bolts it to the shared
+     runtime and holds this page's own styling. See /_kit/EXCHANGE.md for the
+     data shape, and run check-exchange.mjs before opening a browser. -->
+    <script type="module" src="./index.1.js"></script>
+  </body>
+</html>
